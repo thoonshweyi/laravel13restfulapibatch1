@@ -3,20 +3,16 @@
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\V1\HealthCheckController;
+use App\Http\Controllers\Api\V1\ResponseExampleController;
 
+Route::prefix("v1")->name('api.v1.')->group(function () :void {
+    Route::get('/health',HealthCheckController::class)->name('health');
 
-Route::prefix("v1")->group(function () :void {
-    Route::get('/health',function():JsonResponse{
-        return response()->json([
-            'success'=>true,
-            'message' => "API is running",
-            'data' => [
-                'service' => 'e-commerce-api',
-                'version' => 'v1',
-                'time' => now()->toIso8601String()
-            ]
-        ]);
-    });
+    Route::get('/examples/{id}',[ResponseExampleController::class,'show'])->whereNumber('id')->name('examples.show');
+    Route::post('/examples',[ResponseExampleController::class,'store'])->name('examples.store');
+
 });
 
 // api/v1/health
+

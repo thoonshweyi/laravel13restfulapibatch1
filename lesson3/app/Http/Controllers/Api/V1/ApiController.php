@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Response;
+use Symfony\Component\HttpFoundation\Response;
 
 abstract class ApiController extends Controller
 {
-    public function succesResponse(
+    public function successResponse(
         mixed $data = null, // array, object, string, number, null
         string $message = "Request completed successfully.",
         int $status= Response::HTTP_OK,
@@ -30,6 +30,7 @@ abstract class ApiController extends Controller
 
     public function errorResponse(
         string $message,
+        int $status,
         array $errors = []
     ):JsonResponse{
         return response()->json([
