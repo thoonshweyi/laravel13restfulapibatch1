@@ -57,4 +57,8 @@ class HealthCheckTest extends TestCase
 
 // php artisan make:test Api/V1/HealthCheckTest
 
+// php arisan test
+
 // php artisan test --filter=HealthCheckTest
+
+// php artisan make:test Api/V1/ResponseExampleTest

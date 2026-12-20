@@ -38,6 +38,6 @@ abstract class ApiController extends Controller
             'message' =>  $message,
             'data' => null,
             'errors' => $errors
-        ],);
+        ],$status);
     }
 }

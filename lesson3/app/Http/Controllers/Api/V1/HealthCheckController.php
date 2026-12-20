@@ -13,7 +13,7 @@ class HealthCheckController extends ApiController
      */
     public function __invoke(Request $request):JsonResponse
     {
-        return $this->succesResponse(
+        return $this->successResponse(
             message: 'e-commerce API is running.',
             data: [
                 'service' => 'e-commerce-api',

@@ -21,7 +21,7 @@ class ResponseExampleController extends ApiController
 
             );
         }
-        return $this->succesResponse(
+        return $this->successResponse(
             data: [
                 'id' => $id,
                 'include' => $request->query('include','basic'),
