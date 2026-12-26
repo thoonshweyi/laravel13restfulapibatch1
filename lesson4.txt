@@ -1,0 +1,145 @@
+=> Migrations
+
+Useful commands
+
+    php artisan make:model Post -m 
+
+    php artisan make:migration create_blogs_table
+    php artisan make:migration add_status_to_blogs_table --table=blogs
+
+----
+Command                                     Function
+php artisan migrate                         Run pending migrations
+php artisan migrate:status                  Check which migration are already run
+
+php artisan migrate:rollback                Rollback for Last batch
+php artisan migrate:rollback --step=1       1 rollback only (step 1 mean 1 migrate table, step 2 mean 2 migrations or 2 tables)
+
+php artisan migrate:reset                   All rollback            (then we need to run, php artisan migrate)
+php artisan migrate:refresh                 Rollback + run Migrate
+
+php artisan migrate:fresh                   Drop all table + run Migrate
+php artisan migrate:fresh --seed            Drop all table + run Migrate + run Seeder
+
+
+--------------------------------------------------------
+=> Add New Columns to User Migration
+
+php artisan make:migration add_status_and_last_login_at_to_users_table --table=users
+
+    /**
+    * Run the migrations.
+    */
+    public function up(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->string('status',20)->default('active')->index()->after('password');
+            $table->stamp('last_login_at')->nullable()->after('status');
+        });
+    }
+
+    /**
+    * Reverse the migrations.
+    */
+    public function down(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropColumn('status');
+            $table->dropColumn('last_login_at');
+        });
+    }
+
+
+php artisan make:migration create_blogs_table
+php artisan make:migration create_posts_table
+
+
+--------------------------------------------------------
+
+=> Protect with warning alert ( for rollback, rollback --step=1, reset, refresh, fresh, fresh --seed )
+
+APP_ENV=production
+
+php artisan optimize:clear
+
+Note: Handle by app > Providers > AppServiceProvider.php
+
+    use Illuminate\Support\Facades\DB;
+    public function boot(): void
+    {
+        if($this->app->environment('production')){
+            DB::prohibitDestructiveCommands();
+        }
+    }
+--------------------------------------
+
+=> Config User Modal
+
+    public const STATUS_ACTIVE = 'active';
+    public const STATUS_INACTIVE = 'inactive';
+
+    // for mass assignment ( fields allow list )
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'status',
+        'last_login_at'
+    ];
+/////////////////////// Explain about Mass Assignment ///////////////////////
+
+    #Without Mass Assignment
+        $post = new Post();
+        $post->title = $request['title'];
+        $post->body = $request['body'];
+        $post->status = $request['status'];
+        $post->save();
+
+    #With Mass Assignment
+        protected $fillable = [
+            'title',
+            'body',
+            'status',
+        ];
+
+        Post::create($request->all()); // <input type="hidden" name="is_admin" value="1" />, mass assignment will silently ignore is_admin
+
+        Post::create([
+            'title => "Post one",
+            'body' => 'blah blah blah',
+            'status' => 'draft',
+            'is_admin' => 1 // mass assignment will silently ignore is_admin
+        ])
+/////////////////////// Explain about $guarded ///////////////////////
+
+$guarded = []; (it mean allowed all fields)
+
+$guarded = [
+    'id',
+    'is_admin',
+    'created_at'
+]; (It's mean Block-list)
+
+///////////////////////
+    // hide these fields when data fetching (hide for any output array/json )
+    protected $hidden = [
+        'password',
+        'remember_token'
+    ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'last_login_at' => 'datetime',
+            'password' => 'hashed',
+        ];
+    }
+----------------------------------
+composer update (9 Nov 2026)
+----------------------------------
